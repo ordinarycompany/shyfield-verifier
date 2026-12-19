@@ -12,8 +12,10 @@ This is a demo. Use only the built-in word lists. The terminal displays your wor
 
 ```sh
 export GOTOOLCHAIN=local GO111MODULE=off GOPROXY=off CGO_ENABLED=0 GOENV=off
-go build -trimpath -buildvcs=false -o phrase phrase.go transport.go
+go build -trimpath -buildvcs=false -ldflags=-buildid= -o phrase phrase.go transport.go
 ```
+
+To compare builds, keep the Go version, target, environment and flags identical. The flags trim filesystem paths, omit repository metadata and clear the Go build ID, which can otherwise vary by directory. Compare the binaries with `cmp`. The published checksums cover the source files only.
 
 ## Try a transfer
 
@@ -30,7 +32,7 @@ Exchange both hashes directly between the terminals or through an authenticated 
 Build with just the file that handles keys and messages. Run it on an isolated machine for a stronger check.
 
 ```sh
-go build -trimpath -buildvcs=false -o manual phrase.go
+go build -trimpath -buildvcs=false -ldflags=-buildid= -o manual phrase.go
 ```
 
 Use `./manual receive` and `./manual send` in the same order as above. At each `REQUEST` prompt, move only the JSON object following the operation name to a separate online terminal. Bring back the exact single-line response. Keep keys and plaintext on the endpoints. The claim request carries a one-use download secret, so keep it out of shared logs, public pastes and shell history.
